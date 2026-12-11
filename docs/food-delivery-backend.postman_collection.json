@@ -1,0 +1,140 @@
+{
+  "info": {
+    "name": "Food Delivery Backend",
+    "description": "RESTful food-delivery backend (Spring Boot + JWT). Set {{baseUrl}}, then register/login (owner or customer). The JWT is stored into {{token}} automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register restaurant owner",
+          "event": [ { "listen": "test", "script": { "exec": [ "if (pm.response.code === 201) { pm.collectionVariables.set('token', pm.response.json().token); }" ] } } ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Anita\",\n  \"email\": \"anita@example.com\",\n  \"password\": \"secret123\",\n  \"role\": \"RESTAURANT_OWNER\"\n}" }
+          }
+        },
+        {
+          "name": "Register customer",
+          "event": [ { "listen": "test", "script": { "exec": [ "if (pm.response.code === 201) { pm.collectionVariables.set('token', pm.response.json().token); }" ] } } ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dev\",\n  \"email\": \"dev@example.com\",\n  \"password\": \"secret123\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [ { "listen": "test", "script": { "exec": [ "if (pm.response.code === 200) { pm.collectionVariables.set('token', pm.response.json().token); }" ] } } ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"anita@example.com\",\n  \"password\": \"secret123\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restaurant owner",
+      "item": [
+        {
+          "name": "Create restaurant",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/restaurants", "host": ["{{baseUrl}}"], "path": ["api","restaurants"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Anita's Kitchen\",\n  \"cuisine\": \"North Indian\",\n  \"address\": \"MG Road, Pune\",\n  \"phone\": \"1234567890\"\n}" }
+          }
+        },
+        {
+          "name": "Add menu item",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/restaurants/1/menu", "host": ["{{baseUrl}}"], "path": ["api","restaurants","1","menu"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Paneer Tikka\",\n  \"description\": \"Grilled cottage cheese\",\n  \"price\": 250.00\n}" }
+          }
+        },
+        {
+          "name": "Restaurant orders",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/restaurants/1/orders", "host": ["{{baseUrl}}"], "path": ["api","restaurants","1","orders"] }
+          }
+        },
+        {
+          "name": "Update order status",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/orders/1/status", "host": ["{{baseUrl}}"], "path": ["api","orders","1","status"] },
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ACCEPTED\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Browse (public)",
+      "item": [
+        {
+          "name": "List restaurants",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/restaurants", "host": ["{{baseUrl}}"], "path": ["api","restaurants"] } }
+        },
+        {
+          "name": "View menu",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/restaurants/1/menu", "host": ["{{baseUrl}}"], "path": ["api","restaurants","1","menu"] } }
+        }
+      ]
+    },
+    {
+      "name": "Customer",
+      "item": [
+        {
+          "name": "Add to cart",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/cart/items", "host": ["{{baseUrl}}"], "path": ["api","cart","items"] },
+            "body": { "mode": "raw", "raw": "{\n  \"menuItemId\": 1,\n  \"quantity\": 3\n}" }
+          }
+        },
+        {
+          "name": "View cart",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/cart", "host": ["{{baseUrl}}"], "path": ["api","cart"] }
+          }
+        },
+        {
+          "name": "Place order",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api","orders"] },
+            "body": { "mode": "raw", "raw": "{\n  \"deliveryAddress\": \"Flat 4B, Koregaon Park, Pune\"\n}" }
+          }
+        },
+        {
+          "name": "My orders",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api","orders"] }
+          }
+        }
+      ]
+    }
+  ]
+}
